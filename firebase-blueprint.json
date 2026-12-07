@@ -1,0 +1,175 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated developer profile for Google Sign-In and manual cloud backups.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document key."
+        },
+        "email": {
+          "type": "string",
+          "description": "Google account email address."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Developer display name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of first profile save."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": ["userId", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "ProjectBackup": {
+      "title": "ProjectBackup",
+      "description": "Manually backed up Zenix Web2APK project metadata, build configuration, and icon studio configuration.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Local Zenix project UUID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Application display name."
+        },
+        "packageName": {
+          "type": "string",
+          "description": "Android applicationId package name."
+        },
+        "versionName": {
+          "type": "string",
+          "description": "App version string."
+        },
+        "versionCode": {
+          "type": "integer",
+          "description": "Integer build version code."
+        },
+        "homepage": {
+          "type": "string",
+          "description": "Default entry HTML file or URL."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "description": "Remote website URL if URL project."
+        },
+        "iconColorHex": {
+          "type": "string",
+          "description": "Primary launcher icon color hex."
+        },
+        "iconConfigJson": {
+          "type": "string",
+          "description": "Serialized App Icon Studio configuration JSON."
+        },
+        "configJson": {
+          "type": "string",
+          "description": "Serialized ProjectEntity build flags JSON."
+        },
+        "fileCount": {
+          "type": "integer",
+          "description": "Number of source code files stored in the files subcollection."
+        },
+        "totalCodeBytes": {
+          "type": "integer",
+          "description": "Total byte size of backed up source files."
+        },
+        "developerTag": {
+          "type": "string",
+          "description": "Studio branding tag (AJIT // ZENIX)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when backup was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest manual backup."
+        }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "name",
+        "packageName",
+        "versionName",
+        "versionCode",
+        "homepage",
+        "iconColorHex",
+        "iconConfigJson",
+        "configJson",
+        "fileCount",
+        "totalCodeBytes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectBackupFile": {
+      "title": "ProjectBackupFile",
+      "description": "Individual source code file (HTML, CSS, JS, JSON, SVG, XML, TXT) inside a manual project backup.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "backupId": {
+          "type": "string",
+          "description": "Parent projectBackup document ID."
+        },
+        "relativePath": {
+          "type": "string",
+          "description": "Relative file path inside www/."
+        },
+        "content": {
+          "type": "string",
+          "description": "UTF-8 source file content."
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "UTF-8 byte length."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["userId", "backupId", "relativePath", "content", "sizeBytes", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Developer profile document scoped by Firebase Auth UID."
+    },
+    "/users/{userId}/projectBackups/{backupId}": {
+      "schema": "ProjectBackup",
+      "description": "Manual project backups owned by the signed-in developer."
+    },
+    "/users/{userId}/projectBackups/{backupId}/files/{fileId}": {
+      "schema": "ProjectBackupFile",
+      "description": "Source code files belonging to a manual project backup."
+    }
+  }
+}

@@ -1,0 +1,104 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'email', 'displayName', 'photoUrl', 'createdAt', 'updatedAt'])
+        && data.userId == userId
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 320
+        && data.displayName is string && data.displayName.size() <= 160
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1024))
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidProjectBackup(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'projectId', 'name', 'packageName', 'versionName', 'versionCode',
+          'homepage', 'iconColorHex', 'iconConfigJson', 'configJson',
+          'fileCount', 'totalCodeBytes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'projectId', 'name', 'packageName', 'versionName', 'versionCode',
+          'homepage', 'sourceUrl', 'iconColorHex', 'iconConfigJson', 'configJson',
+          'fileCount', 'totalCodeBytes', 'developerTag', 'createdAt', 'updatedAt'
+        ])
+        && data.userId == userId
+        && data.projectId is string && data.projectId.size() > 0 && data.projectId.size() <= 128
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 160
+        && data.packageName is string && data.packageName.size() > 0 && data.packageName.size() <= 200
+        && data.versionName is string && data.versionName.size() > 0 && data.versionName.size() <= 64
+        && data.versionCode is int && data.versionCode >= 1
+        && data.homepage is string && data.homepage.size() <= 512
+        && (!('sourceUrl' in data) || (data.sourceUrl is string && data.sourceUrl.size() <= 2048))
+        && data.iconColorHex is string && data.iconColorHex.size() <= 16
+        && data.iconConfigJson is string && data.iconConfigJson.size() <= 64000
+        && data.configJson is string && data.configJson.size() <= 64000
+        && data.fileCount is int && data.fileCount >= 0 && data.fileCount <= 500
+        && data.totalCodeBytes is int && data.totalCodeBytes >= 0
+        && (!('developerTag' in data) || (data.developerTag is string && data.developerTag.size() <= 64))
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBackupFile(data, userId, backupId) {
+      return data.keys().hasAll(['userId', 'backupId', 'relativePath', 'content', 'sizeBytes', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'backupId', 'relativePath', 'content', 'sizeBytes', 'createdAt', 'updatedAt'])
+        && data.userId == userId
+        && data.backupId == backupId
+        && data.relativePath is string && data.relativePath.size() > 0 && data.relativePath.size() <= 512
+        && data.content is string && data.content.size() <= 750000
+        && data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 750000
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidUserProfile(request.resource.data, userId);
+      allow update: if isOwner(userId)
+        && isValidUserProfile(request.resource.data, userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(userId);
+
+      match /projectBackups/{backupId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidProjectBackup(request.resource.data, userId);
+        allow update: if isOwner(userId)
+          && isValidProjectBackup(request.resource.data, userId)
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.projectId == resource.data.projectId
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(userId);
+
+        match /files/{fileId} {
+          allow read: if isOwner(userId);
+          allow create: if isOwner(userId)
+            && isValidBackupFile(request.resource.data, userId, backupId);
+          allow update: if isOwner(userId)
+            && isValidBackupFile(request.resource.data, userId, backupId)
+            && request.resource.data.userId == resource.data.userId
+            && request.resource.data.backupId == resource.data.backupId
+            && request.resource.data.createdAt == resource.data.createdAt;
+          allow delete: if isOwner(userId);
+        }
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

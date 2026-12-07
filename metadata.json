@@ -1,0 +1,6 @@
+{
+  "name": "Zenix Web2APK",
+  "description": "Convert HTML, CSS, JS, and live websites into signed APK and AAB packages with built-in live preview, code editor, and package inspector. Developer: AJIT // ZENIX.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

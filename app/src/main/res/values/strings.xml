@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Zenix Web2APK</string>
+    <string name="brand_zenix">Zenix</string>
+    <string name="brand_subtitle">Web2APK Studio</string>
+    <string name="developer_tag">AJIT // ZENIX</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_builds">Builds</string>
+    <string name="nav_inspector">Inspector</string>
+    <string name="create_project">Create Project</string>
+    <string name="website_url">Website URL</string>
+    <string name="offline_snapshot">Offline Snapshot</string>
+    <string name="build_url">Build URL</string>
+    <string name="publish_your_app">Publish Your App</string>
+</resources>
